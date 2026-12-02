@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
         itemCount: candiList.length,
         itemBuilder: (context, index) {
           Candi candi = candiList[index];
-          return ItemCard(candi: candi,);
+          return ItemCard(candi: candi);
         },
       ),
     );
