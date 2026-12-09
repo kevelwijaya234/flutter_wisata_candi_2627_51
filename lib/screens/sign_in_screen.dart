@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -14,9 +15,44 @@ class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  final String _errorText = "";
-  final bool _isSignedIn = false;
+  String _errorText = "";
+  bool _isSignedIn = false;
   bool _obscurePassword = true;
+
+  void signIn() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String savedUsername = prefs.getString('username') ?? '';
+    final String savedPassword = prefs.getString('password') ?? '';
+
+    final String enteredUsername = _usernameController.text.trim();
+    final String enteredPassword = _passwordController.text.trim();
+
+    if (enteredUsername.isEmpty || enteredPassword.isEmpty) {
+      setState(() {
+        _errorText = "Nama pengguna dan kata sandi tidak boleh kosong.";
+      });
+      return;
+    }
+
+    if (savedUsername == enteredUsername && savedPassword == enteredPassword) {
+      setState(() {
+        _errorText = "";
+        _isSignedIn = true;
+        prefs.setBool('isSignedIn', true);
+      });
+      // Navigate to the profile screen or any other screen after successful sign-in
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacementNamed(context, '/homescreen');
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacementNamed(context, '/');
+      });
+    } else {
+      setState(() {
+        _errorText = "Nama pengguna atau kata sandi salah.";
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +102,11 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () {
-                      final name = _usernameController.text.trim();
-                      if (name.isEmpty) return;
-                      context.read<AuthProvider>().signIn(name);
-                      Navigator.pop(context);
+                      // final name = _usernameController.text.trim();
+                      // if (name.isEmpty) return;
+                      // context.read<AuthProvider>().signIn(name);
+                      // Navigator.pop(context);
+                      SignInScreen();
                     },
                     child: const Text('Sign In'),
                   ),
@@ -77,19 +114,23 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 20),
                   RichText(
                     text: TextSpan(
-                      text: 'Belum punya akun? ',
+                      text: 'Sudah punya akun? ',
                       style: const TextStyle(
                         fontSize: 16,
                         color: Colors.deepPurple,
                       ),
                       children: [
                         TextSpan(
-                          text: 'Daftar di sini.',
+                          text: 'Login di sini.',
                           style: const TextStyle(
                             color: Colors.blue,
                             decoration: TextDecoration.underline,
                           ),
-                          recognizer: TapGestureRecognizer()..onTap = () {},
+                          recognizer:
+                              TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.pushNamed(context, '/signup');
+                                },
                         ),
                       ],
                     ),

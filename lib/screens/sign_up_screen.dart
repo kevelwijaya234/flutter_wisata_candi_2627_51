@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -18,7 +19,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String _errorText = "";
   bool _obscurePassword = true;
 
-  void SignUp() {
+  void SignUp() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     String nama = _namaController.text.trim();
     String userName = _usernameController.text.trim();
     String password = _passwordController.text.trim();
@@ -40,9 +42,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _errorText = "";
     });
 
-    print(
-      "Sign Up dengan Nama: $nama, Username: $userName, Password: $password",
-    );
+    // print(
+    //   "Sign Up dengan Nama: $nama, Username: $userName, Password: $password",
+    // );
+    prefs.setString('nama', nama);
+    prefs.setString('username', userName);
+    prefs.setString('password', password);
+
+    Navigator.pushNamed(context, '/signin');
   }
 
   @override
@@ -128,7 +135,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   // Navigasi Login
                   RichText(
                     text: TextSpan(
-                      text: 'Sudah punya akun? ',
+                      text: 'Belum punya akun? ',
                       style: const TextStyle(
                         fontSize: 16,
                         color: Colors.deepPurple,
@@ -136,7 +143,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                       children: [
                         TextSpan(
-                          text: 'Login di sini.',
+                          text: 'Register di sini.',
                           style: const TextStyle(
                             color: Colors.blue,
                             decoration: TextDecoration.underline,
@@ -145,7 +152,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           recognizer:
                               TapGestureRecognizer()
                                 ..onTap = () {
-                                  Navigator.pop(context);
+                                  Navigator.pushNamed(context, '/signin');
                                 },
                         ),
                       ],
