@@ -18,6 +18,29 @@ class _DetailScreenState extends State<DetailScreen> {
   bool _isFavorite = false;
   bool _isSignedIn = false;
 
+  void initState() {
+    super.initState();
+    _checkSignInStatus();
+    _loadFavoriteStatus();
+  }
+
+  void _checkSignInStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool? signedIn = prefs.getBool('isSignedIn') ?? false;
+
+    setState(() {
+      _isSignedIn = signedIn;
+    });
+  }
+
+  void _loadFavoriteStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool? favorite = prefs.getBool('favorite_${widget.candi.name}') ?? false;
+    setState(() {
+      _isFavorite = favorite;
+    });
+  }
+
   Future<void> _toggleFavorite() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -30,6 +53,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
     bool favoriteStatus =
         prefs.setBool('favorite_${widget.candi.name}', !_isFavorite) as bool;
+
     setState(() {
       _isFavorite = favoriteStatus;
     });
@@ -103,11 +127,14 @@ class _DetailScreenState extends State<DetailScreen> {
                           // context.read<FavoriteProvider>().toggle(
                           // widget.candi.name,
                           // );
+                          _loadFavoriteStatus();
                           _toggleFavorite();
                         },
                         icon: Icon(
-                          isFav ? Icons.favorite : Icons.favorite_border,
-                          color: isFav ? Colors.red : null,
+                          _isSignedIn && _isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: _isSignedIn && _isFavorite ? Colors.red : null,
                         ),
                       ),
                     ],
