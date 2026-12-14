@@ -35,10 +35,13 @@ class _SignInScreenState extends State<SignInScreen> {
     }
 
     if (savedUsername == enteredUsername && savedPassword == enteredPassword) {
+      await prefs.setBool(
+        'isSignedIn',
+        true,
+      ); // Gunakan await agar tersimpan sebelum pindah halaman
       setState(() {
         _errorText = "";
         _isSignedIn = true;
-        prefs.setBool('isSignedIn', true);
       });
       // Navigate to the profile screen or any other screen after successful sign-in
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -101,15 +104,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   //todo 7 Sign In
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed: () {
-                      // final name = _usernameController.text.trim();
-                      // if (name.isEmpty) return;
-                      // context.read<AuthProvider>().signIn(name);
-                      // Navigator.pop(context);
-                      SignInScreen();
-                    },
+                    onPressed: signIn,
                     child: const Text('Sign In'),
                   ),
+                  // final name = _usernameController.text.trim();
+                  // if (name.isEmpty) return;
+                  // context.read<AuthProvider>().signIn(name);
+                  // Navigator.pop(context);
+
                   //todo 8 Sign up
                   const SizedBox(height: 20),
                   RichText(
